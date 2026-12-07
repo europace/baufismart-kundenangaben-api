@@ -8,7 +8,7 @@ info:
     neuen Vorgang auf der Europace Plattform.
   termsOfService: https://docs.api.europace.de/nutzungsbedingungen/
   title: Kundenangaben API
-  version: 1.5.54; fa720c15e2c401d81d494b3a6eb3e92778ab473a
+  version: 1.5.55; f66325d93f3521c1c80307e91b7377bd59188068
 externalDocs:
   url: https://developer.europace.de/api/baufismart-kundenangaben-api
 servers:
@@ -1051,6 +1051,9 @@ components:
               - LBS_MUSTER_IMMO_FIN_10V1
               - LBS_MUSTER_IMMO_FIN_15V2
               - LBS_MUSTER_IMMO_MOD_FLEX
+              - LBS_MUSTER_VORANKOMMER_3_5
+              - LBS_MUSTER_VORANKOMMER_5
+              - LBS_MUSTER_VORANKOMMER_6
               - LBS_NORDWEST_TRAUMSTART_YOUNG
               - LBS_NORDWEST_WT_FIN_10_V1_2024
               - LBS_NORDWEST_WT_FIN_10_V2_2024
@@ -5288,6 +5291,7 @@ components:
             - MAINZ_VOBA
             - MHB
             - MHB_GENO_KOMBI_EP
+            - MHB_MM
             - MHB_VERBUND_RELAX
             - MHB_VERBUND_VV
             - MITTELBRANDENBURGISCHE_SPK_POTSDAM
