@@ -8,7 +8,7 @@ info:
     neuen Vorgang auf der Europace Plattform.
   termsOfService: https://docs.api.europace.de/nutzungsbedingungen/
   title: Kundenangaben API
-  version: 1.5.55; f66325d93f3521c1c80307e91b7377bd59188068
+  version: 1.5.56; 5464d7c08114e7e4b90357c6aa355105b5091960
 externalDocs:
   url: https://developer.europace.de/api/baufismart-kundenangaben-api
 servers:
@@ -391,6 +391,11 @@ components:
         tiefgarage:
           type: number
           format: double
+    Altersvorsorgeangaben:
+      type: object
+      properties:
+        sozialversicherungsnummer:
+          type: string
     AndereAusweisart:
       type: object
       allOf:
@@ -451,6 +456,9 @@ components:
           id:
             type: string
             description: Eindeutige interne ID
+          kundenreferenzIdDerAltersvorsorgeGefoerdertenPerson:
+            type: string
+            description: ReferenzId des Kunden bei Altersvorsorgeförderung.
           kundenreferenzIdDerRiesterGefoerdertenPerson:
             type: string
             description: ReferenzId des Kunden bei Riesterförderung.
@@ -2412,6 +2420,8 @@ components:
     Finanzielles:
       type: object
       properties:
+        altersvorsorgeangaben:
+          $ref: "#/components/schemas/Altersvorsorgeangaben"
         beschaeftigung:
           oneOf:
           - $ref: "#/components/schemas/Angestellter"
@@ -4073,8 +4083,12 @@ components:
           description: Eindeutige interne ID
         kindergeldWirdBezogen:
           type: boolean
+        kundenreferenzIdAltersvorsorgezuordnung:
+          type: string
+          description: ReferenzId eines Kunden bei Altersvorsorgebezug. Sonst leer.
         kundenreferenzIdRiesterzuordnung:
           type: string
+          deprecated: true
           description: ReferenzId eines Kunden bei Riesterbezug. Sonst leer.
         name:
           type: string
