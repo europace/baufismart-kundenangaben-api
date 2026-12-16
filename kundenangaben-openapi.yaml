@@ -2704,8 +2704,6 @@ components:
         energieEffizienzAusweis:
           $ref: "#/components/schemas/EnergieEffizienzAusweis"
         geplanteModernisierungsangaben:
-          deprecated: true
-          description: Wird noch nicht unterstützt
           oneOf:
           - $ref: "#/components/schemas/GeplanteModernisierung"
           - $ref: "#/components/schemas/KeineGeplanteModernisierung"
@@ -2729,49 +2727,44 @@ components:
       - $ref: "#/components/schemas/GeplanteModernisierungsangaben"
       - type: object
         properties:
-          ausstattung:
+          '@type':
             type: string
             enum:
-            - STARK_GEHOBEN
-            - GEHOBEN
-            - MITTEL
-            - EINFACH
-            - SEHR_EINFACH
-          belWertVModernisierungsgrad:
-            type: string
-            enum:
-            - KERNSANIERUNG
-            - UMFASSEND
-            - UEBERWIEGEND
-            - MITTEL
-            - GERING
-            - UNERHEBLICH
-          modernisierungsjahr:
-            type: integer
-            format: int32
-          zustand:
-            type: string
-            enum:
-            - SEHR_GUT
-            - GUT
-            - MITTEL
-            - MAESSIG
-            - SCHLECHT
+            - GEPLANTE_MODERNISIERUNG
     GeplanteModernisierungsangaben:
       type: object
       description: "Planungsdaten können wie bisher ohne @type angegeben werden. Wenn\
         \ keine Modernisierung geplant ist, @type auf KEINE_GEPLANTE_MODERNISIERUNG\
         \ setzen."
-      discriminator:
-        mapping:
-          GEPLANTE_MODERNISIERUNG: "#/components/schemas/GeplanteModernisierung"
-          KEINE_GEPLANTE_MODERNISIERUNG: "#/components/schemas/KeineGeplanteModernisierung"
-        propertyName: '@type'
       properties:
-        '@type':
+        ausstattung:
           type: string
-      required:
-      - '@type'
+          enum:
+          - STARK_GEHOBEN
+          - GEHOBEN
+          - MITTEL
+          - EINFACH
+          - SEHR_EINFACH
+        belWertVModernisierungsgrad:
+          type: string
+          enum:
+          - KERNSANIERUNG
+          - UMFASSEND
+          - UEBERWIEGEND
+          - MITTEL
+          - GERING
+          - UNERHEBLICH
+        modernisierungsjahr:
+          type: integer
+          format: int32
+        zustand:
+          type: string
+          enum:
+          - SEHR_GUT
+          - GUT
+          - MITTEL
+          - MAESSIG
+          - SCHLECHT
     Geschieden:
       type: object
       allOf:
@@ -3517,13 +3510,11 @@ components:
       - $ref: "#/components/schemas/EigenleistungErfassung"
     KeineGeplanteModernisierung:
       type: object
-      allOf:
-      - $ref: "#/components/schemas/GeplanteModernisierungsangaben"
-      - type: object
-        properties:
-          '@type':
-            type: string
-            readOnly: true
+      properties:
+        '@type':
+          type: string
+          enum:
+          - KEINE_GEPLANTE_MODERNISIERUNG
       required:
       - '@type'
     KeineGrundbuchangabe:
