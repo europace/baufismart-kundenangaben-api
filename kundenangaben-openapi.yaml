@@ -8,7 +8,7 @@ info:
     neuen Vorgang auf der Europace Plattform.
   termsOfService: https://docs.api.europace.de/nutzungsbedingungen/
   title: Kundenangaben API
-  version: 1.5.56; 5464d7c08114e7e4b90357c6aa355105b5091960
+  version: 1.5.57; a667c12fe454666157e5c277098c120ee1aec053
 externalDocs:
   url: https://developer.europace.de/api/baufismart-kundenangaben-api
 servers:
@@ -2704,7 +2704,11 @@ components:
         energieEffizienzAusweis:
           $ref: "#/components/schemas/EnergieEffizienzAusweis"
         geplanteModernisierungsangaben:
-          $ref: "#/components/schemas/GeplanteModernisierungsangaben"
+          deprecated: true
+          description: Wird noch nicht unterstützt
+          oneOf:
+          - $ref: "#/components/schemas/GeplanteModernisierung"
+          - $ref: "#/components/schemas/KeineGeplanteModernisierung"
         modernisierung:
           $ref: "#/components/schemas/Modernisierung"
         modernisierungErfassung:
@@ -2719,37 +2723,55 @@ components:
           - MITTEL
           - MAESSIG
           - SCHLECHT
+    GeplanteModernisierung:
+      type: object
+      allOf:
+      - $ref: "#/components/schemas/GeplanteModernisierungsangaben"
+      - type: object
+        properties:
+          ausstattung:
+            type: string
+            enum:
+            - STARK_GEHOBEN
+            - GEHOBEN
+            - MITTEL
+            - EINFACH
+            - SEHR_EINFACH
+          belWertVModernisierungsgrad:
+            type: string
+            enum:
+            - KERNSANIERUNG
+            - UMFASSEND
+            - UEBERWIEGEND
+            - MITTEL
+            - GERING
+            - UNERHEBLICH
+          modernisierungsjahr:
+            type: integer
+            format: int32
+          zustand:
+            type: string
+            enum:
+            - SEHR_GUT
+            - GUT
+            - MITTEL
+            - MAESSIG
+            - SCHLECHT
     GeplanteModernisierungsangaben:
       type: object
+      description: "Planungsdaten können wie bisher ohne @type angegeben werden. Wenn\
+        \ keine Modernisierung geplant ist, @type auf KEINE_GEPLANTE_MODERNISIERUNG\
+        \ setzen."
+      discriminator:
+        mapping:
+          GEPLANTE_MODERNISIERUNG: "#/components/schemas/GeplanteModernisierung"
+          KEINE_GEPLANTE_MODERNISIERUNG: "#/components/schemas/KeineGeplanteModernisierung"
+        propertyName: '@type'
       properties:
-        ausstattung:
+        '@type':
           type: string
-          enum:
-          - STARK_GEHOBEN
-          - GEHOBEN
-          - MITTEL
-          - EINFACH
-          - SEHR_EINFACH
-        belWertVModernisierungsgrad:
-          type: string
-          enum:
-          - KERNSANIERUNG
-          - UMFASSEND
-          - UEBERWIEGEND
-          - MITTEL
-          - GERING
-          - UNERHEBLICH
-        modernisierungsjahr:
-          type: integer
-          format: int32
-        zustand:
-          type: string
-          enum:
-          - SEHR_GUT
-          - GUT
-          - MITTEL
-          - MAESSIG
-          - SCHLECHT
+      required:
+      - '@type'
     Geschieden:
       type: object
       allOf:
@@ -3493,6 +3515,17 @@ components:
       type: object
       allOf:
       - $ref: "#/components/schemas/EigenleistungErfassung"
+    KeineGeplanteModernisierung:
+      type: object
+      allOf:
+      - $ref: "#/components/schemas/GeplanteModernisierungsangaben"
+      - type: object
+        properties:
+          '@type':
+            type: string
+            readOnly: true
+      required:
+      - '@type'
     KeineGrundbuchangabe:
       type: object
       allOf:
