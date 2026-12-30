@@ -8,7 +8,7 @@ info:
     neuen Vorgang auf der Europace Plattform.
   termsOfService: https://docs.api.europace.de/nutzungsbedingungen/
   title: Kundenangaben API
-  version: 1.5.56; 5464d7c08114e7e4b90357c6aa355105b5091960
+  version: 1.5.58; 3c324a1315400a3a6db6ff97967fbc1a3804c84f
 externalDocs:
   url: https://developer.europace.de/api/baufismart-kundenangaben-api
 servers:
@@ -984,6 +984,9 @@ components:
               - LBS_SUED_SPRINTER_E_RIESTER
               - LBS_SUED_VORSORGER_RIESTER
               - LBS_SUED_FLEX
+              - LBS_SUED_VORANKOMMER_3_5
+              - LBS_SUED_VORANKOMMER_5
+              - LBS_SUED_VORANKOMMER_6
               - LBS_HT_HOME_M
               - LBS_HT_HOME_L
               - LBS_HT_HOME_XL
@@ -1082,6 +1085,9 @@ components:
               - LBS_NORDWEST_WT_SPEZIAL_2024_R
               - LBS_NORDWEST_WT_MOD_ECOFLEX_2024_R
               - LBS_NORDWEST_WT_MOD_FLEX_2024_R
+              - LBS_NORDWEST_IMMO_FIN_10V1
+              - LBS_NORDWEST_IMMO_FIN_15V1
+              - LBS_NORDWEST_IMMO_MOD_FLEX
               - LBS_NORDWEST_BESTAND_CLASSIC_06_L
               - LBS_NORDWEST_BESTAND_CLASSIC_06_N
               - LBS_NORDWEST_BESTAND_CLASSIC_06_S
@@ -2704,7 +2710,9 @@ components:
         energieEffizienzAusweis:
           $ref: "#/components/schemas/EnergieEffizienzAusweis"
         geplanteModernisierungsangaben:
-          $ref: "#/components/schemas/GeplanteModernisierungsangaben"
+          oneOf:
+          - $ref: "#/components/schemas/GeplanteModernisierung"
+          - $ref: "#/components/schemas/KeineGeplanteModernisierung"
         modernisierung:
           $ref: "#/components/schemas/Modernisierung"
         modernisierungErfassung:
@@ -2719,37 +2727,59 @@ components:
           - MITTEL
           - MAESSIG
           - SCHLECHT
+    GeplanteModernisierung:
+      type: object
+      allOf:
+      - $ref: "#/components/schemas/GeplanteModernisierungsangaben"
+      - type: object
+        properties:
+          '@type':
+            type: string
+            enum:
+            - GEPLANTE_MODERNISIERUNG
+          ausstattung:
+            type: string
+            enum:
+            - STARK_GEHOBEN
+            - GEHOBEN
+            - MITTEL
+            - EINFACH
+            - SEHR_EINFACH
+          belWertVModernisierungsgrad:
+            type: string
+            enum:
+            - KERNSANIERUNG
+            - UMFASSEND
+            - UEBERWIEGEND
+            - MITTEL
+            - GERING
+            - UNERHEBLICH
+          modernisierungsjahr:
+            type: integer
+            format: int32
+          zustand:
+            type: string
+            enum:
+            - SEHR_GUT
+            - GUT
+            - MITTEL
+            - MAESSIG
+            - SCHLECHT
     GeplanteModernisierungsangaben:
       type: object
+      description: "Planungsdaten können wie bisher ohne @type angegeben werden. Wenn\
+        \ keine Modernisierung geplant ist, @type auf KEINE_GEPLANTE_MODERNISIERUNG\
+        \ setzen."
+      discriminator:
+        mapping:
+          GEPLANTE_MODERNISIERUNG: "#/components/schemas/GeplanteModernisierung"
+          KEINE_GEPLANTE_MODERNISIERUNG: "#/components/schemas/KeineGeplanteModernisierung"
+        propertyName: '@type'
       properties:
-        ausstattung:
+        '@type':
           type: string
-          enum:
-          - STARK_GEHOBEN
-          - GEHOBEN
-          - MITTEL
-          - EINFACH
-          - SEHR_EINFACH
-        belWertVModernisierungsgrad:
-          type: string
-          enum:
-          - KERNSANIERUNG
-          - UMFASSEND
-          - UEBERWIEGEND
-          - MITTEL
-          - GERING
-          - UNERHEBLICH
-        modernisierungsjahr:
-          type: integer
-          format: int32
-        zustand:
-          type: string
-          enum:
-          - SEHR_GUT
-          - GUT
-          - MITTEL
-          - MAESSIG
-          - SCHLECHT
+      required:
+      - '@type'
     Geschieden:
       type: object
       allOf:
@@ -3493,6 +3523,16 @@ components:
       type: object
       allOf:
       - $ref: "#/components/schemas/EigenleistungErfassung"
+    KeineGeplanteModernisierung:
+      type: object
+      allOf:
+      - $ref: "#/components/schemas/GeplanteModernisierungsangaben"
+      - type: object
+        properties:
+          '@type':
+            type: string
+            enum:
+            - KEINE_GEPLANTE_MODERNISIERUNG
     KeineGrundbuchangabe:
       type: object
       allOf:
@@ -5176,6 +5216,7 @@ components:
             - FI_TEST_541
             - FI_TEST_559
             - FINANSBANK
+            - FINLINK_TEST
             - FOERDE_SPK
             - FRANKENBERGER_BANK
             - FRANKFURTER_VOBA
